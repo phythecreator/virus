@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureLink - Conectar Conta</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        
+        :root {
+            --virus-green: #00ff00;
+        }
+        
+        body {
+            font-family: 'Press Start 2P', system-ui;
+        }
+        
+        .scanline {
+            position: relative;
+        }
+        
+        .scanline::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                to bottom,
+                transparent 50%,
+                rgba(0, 255, 0, 0.1) 50%
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+            animation: scan 4s linear infinite;
+            z-index: 10;
+        }
+        
+        @keyframes scan {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 100%; }
+        }
+        
+        .popup {
+            animation: popup-anim 0.3s ease-in-out;
+        }
+        
+        @keyframes popup-anim {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .glitch {
+            animation: glitch 0.3s infinite;
+        }
+    </style>
+</head>
+<body class="bg-black text-white overflow-hidden">
+
+    <!-- TELA 1: LOGIN / CRIAR CONTA -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-900 to-black">
+        <div class="max-w-md w-full bg-zinc-900 p-8 rounded-2xl border border-cyan-400 shadow-2xl">
+            <div class="flex justify-center mb-6">
+                <div class="text-4xl font-bold text-cyan-400 tracking-widest">SECURE<span class="text-red-500">LINK</span></div>
+            </div>
+            <h1 class="text-center text-2xl mb-8 text-white">Conectar conta</h1>
+            
+            <form id="login-form" class="space-y-6">
+                <div>
+                    <label class="block text-sm mb-1 text-cyan-300">Nome de usuário ou e-mail</label>
+                    <input id="username" type="text" 
+                           class="w-full bg-zinc-800 border border-cyan-500 text-white px-4 py-3 rounded-lg focus:outline-none focus:border-red-500"
+                           placeholder="seu.nome" required>
+                </div>
+                
+                <div>
+                    <label class="block text-sm mb-1 text-cyan-300">Senha</label>
+                    <input id="password" type="password" 
+                           class="w-full bg-zinc-800 border border-cyan-500 text-white px-4 py-3 rounded-lg focus:outline-none focus:border-red-500"
+                           placeholder="••••••••" required>
+                </div>
+                
+                <div class="flex gap-3">
+                    <button onclick="fazerLogin(event)" 
+                            class="flex-1 bg-cyan-500 hover:bg-cyan-400 text-black font-bold py-4 rounded-lg transition">
+                        ENTRAR
+                    </button>
+                    <button onclick="criarConta(event)" 
+                            class="flex-1 bg-transparent border border-white hover:bg-white hover:text-black font-bold py-4 rounded-lg transition">
+                        CRIAR CONTA
+                    </button>
+                </div>
+            </form>
+            
+            <p class="text-center text-xs text-zinc-500 mt-8">Este é um simulador de vírus feito para diversão.<br>Não é real.</p>
+        </div>
+    </div>
+
+    <!-- TELA 2: USO NORMAL (DASHBOARD) -->
+    <div id="dashboard-screen" class="hidden min-h-screen bg-zinc-950 flex flex-col">
+        <div class="bg-black border-b border-cyan-400 p-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 bg-cyan-400 rounded-full flex items-center justify-center text-black font-bold">SL</div>
+                <div>
+                    <h2 class="text-xl font-bold">Bem-vindo, <span id="user-display" class="text-cyan-300"></span>!</h2>
+                    <p class="text-xs text-green-400">Tudo normal • Conexão segura</p>
+                </div>
+            </div>
+            <div onclick="iniciarVirus()" class="text-xs px-4 py-2 bg-green-500 text-black rounded cursor-pointer hover:bg-yellow-400">
+                CONTINUAR NAVEGANDO
+            </div>
+        </div>
+        
+        <div class="flex-1 p-8 scanline">
+            <div class="grid grid-cols-3 gap-6">
+                <!-- Fake conteúdo normal -->
+                <div class="bg-zinc-900 p-6 rounded-xl">
+                    <h3 class="text-cyan-300 mb-4">Notícias do dia</h3>
+                    <p class="text-sm mb-2">• Novo update do Windows liberado!</p>
+                    <p class="text-sm mb-2">• Previsão do tempo: 28°C em sua cidade</p>
+                    <p class="text-sm">• Seu e-mail foi verificado com sucesso ✅</p>
+                </div>
+                <div class="bg-zinc-900 p-6 rounded-xl">
+                    <h3 class="text-cyan-300 mb-4">Seu perfil</h3>
+                    <p class="text-sm">Bateria do dispositivo: <span id="battery-normal" class="text-green-400">—</span></p>
+                    <p class="text-sm">País detectado: <span id="pais-normal" class="text-green-400">Brasil</span></p>
+                    <p class="text-sm">IP: 192.168.1.XXX</p>
+                </div>
+                <div class="bg-zinc-900 p-6 rounded-xl col-span-1">
+                    <h3 class="text-cyan-300 mb-4">Atividades recentes</h3>
+                    <ul class="text-xs space-y-2 text-green-400">
+                        <li>✓ Login bem-sucedido</li>
+                        <li>✓ Conta criada com sucesso</li>
+                        <li>✓ Navegação normal detectada</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="text-center mt-12">
+                <p class="text-2xl text-green-400 mb-2">Tudo funcionando perfeitamente ✅</p>
+                <p class="text-zinc-400 text-sm">Aproveite sua navegação normal...</p>
+                <div class="mt-8 text-xs text-zinc-500">Aguarde alguns segundos para o "vírus" ativar automaticamente</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TELA 3: VÍRUS ATIVADO -->
+    <div id="virus-screen" class="hidden min-h-screen bg-red-950 flex flex-col relative overflow-hidden">
+        <div class="absolute inset-0 bg-[radial-gradient(#ff0000_1px,transparent_1px)] bg-[length:40px_40px] opacity-10 animate-pulse"></div>
+        
+        <div class="bg-black border-b-4 border-red-600 p-4 flex items-center justify-between z-50">
+            <div class="flex items-center gap-3 text-red-500">
+                <span class="text-3xl">☠️</span>
+                <h1 class="text-3xl font-bold tracking-widest glitch">VÍRUS DETECTADO</h1>
+            </div>
+            <div onclick="fecharVirus()" class="px-6 py-2 bg-black border-2 border-red-600 text-red-500 hover:bg-red-600 hover:text-white cursor-pointer text-sm">
+                FECHAR (não funciona)
+            </div>
+        </div>
+        
+        <div class="flex-1 p-6 flex gap-6">
+            <!-- Painel de dados roubados -->
+            <div class="w-96 bg-black border-4 border-red-500 p-6 rounded-2xl h-fit">
+                <h2 class="text-red-500 text-xl mb-6 flex items-center gap-2">
+                    <span>📡</span> DADOS ROUBADOS
+                </h2>
+                
+                <div class="space-y-6 text-sm">
+                    <div class="flex justify-between border-b border-red-900 pb-3">
+                        <span class="text-red-300">Nome de usuário</span>
+                        <span id="dados-nome" class="text-white font-bold"></span>
+                    </div>
+                    <div class="flex justify-between border-b border-red-900 pb-3">
+                        <span class="text-red-300">País</span>
+                        <span id="dados-pais" class="text-white font-bold">Brasil</span>
+                    </div>
+                    <div class="flex justify-between border-b border-red-900 pb-3">
+                        <span class="text-red-300">Bateria do dispositivo</span>
+                        <span id="dados-bateria" class="text-white font-bold"></span>
+                    </div>
+                    <div class="flex justify-between border-b border-red-900 pb-3">
+                        <span class="text-red-300">IP aproximado</span>
+                        <span id="dados-ip" class="text-white font-bold">45.XXX.XX.XX</span>
+                    </div>
+                    <div class="flex justify-between border-b border-red-900 pb-3">
+                        <span class="text-red-300">Navegador</span>
+                        <span id="dados-navegador" class="text-white font-bold"></span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-red-300">Hora da infecção</span>
+                        <span id="dados-hora" class="text-white font-bold"></span>
+                    </div>
+                </div>
+                
+                <div class="mt-10 text-center">
+                    <div class="inline-block bg-red-600 text-white text-xs px-8 py-3 rounded-full animate-pulse">
+                        SEUS DADOS ESTÃO SENDO ENVIADOS...
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Área de popups -->
+            <div id="popup-area" class="flex-1 relative">
+                <!-- Popups serão criados aqui via JS -->
+            </div>
+        </div>
+        
+        <div class="absolute bottom-6 left-1/2 -translate-x-1/2 bg-black border-4 border-yellow-400 text-yellow-400 px-8 py-3 text-sm font-bold flex items-center gap-3 rounded-3xl">
+            <span class="text-2xl">⚠️</span>
+            VÍRUS ATIVO • PAGUE 500$ EM BITCOIN PARA REMOVER
+            <button onclick="pagarFake()" class="ml-4 bg-yellow-400 text-black px-6 py-1 rounded-2xl text-xs hover:scale-110 transition">
+                PAGAR AGORA
+            </button>
+        </div>
+        
+        <div class="text-[10px] text-red-400 absolute bottom-2 right-4">Simulador de vírus • Feito apenas para brincadeira • Nada real foi roubado</div>
+    </div>
+
+    <script>
+        // Configuração Tailwind
+        function initTailwind() {
+            return {
+                config(userConfig = {}) {
+                    return {
+                        configUser: userConfig,
+                        defaultTheme: {
+                            extend: {}
+                        }
+                    }
+                },
+                theme(userConfig = {}) {
+                    return {
+                        ...this.defaultTheme,
+                        ...userConfig
+                    }
+                }
+            }
+        }
+        
+        // Dados do usuário
+        let usernameGlobal = "";
+        
+        // Criar conta ou login (mesma coisa no simulador)
+        function criarConta(e) {
+            e.preventDefault();
+            fazerLogin(e);
+        }
+        
+        function fazerLogin(e) {
+            e.preventDefault();
+            
+            const usernameInput = document.getElementById("username").value.trim();
+            if (!usernameInput) {
+                alert("Digite um nome de usuário!");
+                return;
+            }
+            
+            usernameGlobal = usernameInput;
+            
+            // Troca de tela
+            document.getElementById("login-screen").classList.add("hidden");
+            const dashboard = document.getElementById("dashboard-screen");
+            dashboard.classList.remove("hidden");
+            
+            // Mostra nome
+            document.getElementById("user-display").textContent = usernameGlobal;
+            
+            // Mostra bateria normal (se disponível)
+            mostrarBateria("battery-normal");
+            
+            // Após 8 segundos começa o vírus automaticamente (como pedido)
+            setTimeout(() => {
+                if (!document.getElementById("virus-screen").classList.contains("hidden")) return;
+                iniciarVirus();
+            }, 8000);
+        }
+        
+        // Mostra bateria (API real do navegador)
+        async function mostrarBateria(elementId) {
+            const el = document.getElementById(elementId);
+            if (!navigator.getBattery) {
+                el.textContent = "Não suportado";
+                return;
+            }
+            try {
+                const battery = await navigator.getBattery();
+                const percent = Math.floor(battery.level * 100);
+                el.textContent = percent + "%";
+            } catch(e) {
+                el.textContent = "—";
+            }
+        }
+        
+        // INICIA O VÍRUS
+        function iniciarVirus() {
+            document.getElementById("dashboard-screen").classList.add("hidden");
+            const virusScreen = document.getElementById("virus-screen");
+            virusScreen.classList.remove("hidden");
+            
+            // Preenche dados roubados
+            document.getElementById("dados-nome").textContent = usernameGlobal || "Usuário";
+            
+            // País (fixo no simulador, mas com toque real)
+            document.getElementById("dados-pais").textContent = "Brasil";
+            
+            // Bateria real
+            mostrarBateria("dados-bateria");
+            
+            // IP fake
+            document.getElementById("dados-ip").textContent = `45.${Math.floor(Math.random()*200)}.${Math.floor(Math.random()*100)}.${Math.floor(Math.random()*50)}`;
+            
+            // Navegador
+            const ua = navigator.userAgent;
+            let navegador = "Chrome";
+            if (ua.includes("Firefox")) navegador = "Firefox";
+            else if (ua.includes("Safari")) navegador = "Safari";
+            else if (ua.includes("Edge")) navegador = "Edge";
+            document.getElementById("dados-navegador").textContent = navegador;
+            
+            // Hora
+            document.getElementById("dados-hora").textContent = new Date().toLocaleTimeString("pt-BR");
+            
+            // Começa a soltar popups assustadores
+            soltarPopups();
+            
+            // Efeito de scanline no fundo
+            console.log("%c🔥 VÍRUS SIMULADO ATIVADO 🔥", "color:red; font-size:20px; font-weight:bold");
+        }
+        
+        // Solta popups infinitos
+        function soltarPopups() {
+            const area = document.getElementById("popup-area");
+            const mensagens = [
+                "⚠️ VÍRUS DETECTADO - Seus arquivos estão sendo criptografados!",
+                "📤 Enviando dados para servidor russo...",
+                "🔥 Sua bateria está sendo drenada em tempo real!",
+                "🌍 Localização enviada: Brasil • IP capturado",
+                "🛡️ Antivirus bloqueado pelo vírus!",
+                "💰 Pague agora ou perca todos os dados",
+                "😈 Você foi hackeado por VIRUS-X-777",
+                "📱 Contatos e senhas sendo roubados..."
+            ];
+            
+            let count = 0;
+            const interval = setInterval(() => {
+                if (count > 25) return; // limite para não travar
+                
+                const popup = document.createElement("div");
+                popup.className = `popup absolute bg-red-600 border-4 border-yellow-400 text-white p-4 rounded-xl shadow-2xl max-w-xs text-sm font-bold`;
+                popup.style.left = Math.random() * 70 + "%";
+                popup.style.top = Math.random() * 60 + "%";
+                popup.style.transform = `rotate(${Math.random()*8-4}deg)`;
+                popup.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <span class="text-2xl">☠️</span>
+                        <div>${mensagens[Math.floor(Math.random() * mensagens.length)]}</div>
+                    </div>
+                `;
+                
+                area.appendChild(popup);
+                
+                // Remove automaticamente depois de 4 segundos
+                setTimeout(() => {
+                    if (popup && popup.parentNode) popup.parentNode.removeChild(popup);
+                }, 4000);
+                
+                count++;
+            }, 420);
+        }
+        
+        // Botão pagar fake (brincadeira)
+        function pagarFake() {
+            alert("😂 Parabéns! Você acabou de perder 500$ imaginários!\n\n(É só um simulador, ninguém ganhou nada kkk)");
+        }
+        
+        // Botão fechar (não funciona direito)
+        function fecharVirus() {
+            const msg = document.createElement("div");
+            msg.style.position = "fixed";
+            msg.style.bottom = "20px";
+            msg.style.left = "50%";
+            msg.style.transform = "translateX(-50%)";
+            msg.style.background = "#111";
+            msg.style.color = "#f00";
+            msg.style.padding = "15px 30px";
+            msg.style.border = "3px solid #f00";
+            msg.style.borderRadius = "9999px";
+            msg.style.fontWeight = "bold";
+            msg.style.zIndex = "9999";
+            msg.innerHTML = "😈 NÃO É POSSÍVEL FECHAR O VÍRUS!";
+            document.body.appendChild(msg);
+            
+            setTimeout(() => msg.remove(), 2500);
+        }
+        
+        // Inicia Tailwind
+        initTailwind();
+    </script>
+</body>
+</html>
